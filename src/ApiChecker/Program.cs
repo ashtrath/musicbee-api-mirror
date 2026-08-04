@@ -13,7 +13,7 @@ namespace ApiChecker
 {
     class Program
     {
-        static async Task Main(string[] args)
+        static async Task<int> Main(string[] args)
         {
             var csUrl = "https://getmusicbee.com/download/plugins/MusicBeeInterface.cs";
             var vbUrl = "https://getmusicbee.com/download/plugins/MusicBeeInterface.vb";
