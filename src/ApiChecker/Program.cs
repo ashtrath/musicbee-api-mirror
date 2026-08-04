@@ -19,6 +19,7 @@ namespace ApiChecker
             var vbUrl = "https://getmusicbee.com/download/plugins/MusicBeeInterface.vb";
 
             var repoRoot = args.Length > 0 ? args[0] : Environment.CurrentDirectory;
+            var expectedHash = args.Length > 1 ? args[1] : null;
 
             var csFilePath = Path.Combine(repoRoot, "MusicBeeInterface.cs");
             var vbFilePath = Path.Combine(repoRoot, "MusicBeeInterface.vb");
@@ -50,6 +51,15 @@ namespace ApiChecker
             var hashHex = Convert.ToHexString(hashBytes).ToLowerInvariant();
 
             Console.WriteLine($"HASH={hashHex}");
+
+            if (!string.IsNullOrWhiteSpace(expectedHash) &&
+                !string.Equals(hashHex, expectedHash, StringComparison.OrdinalIgnoreCase))
+            {
+                Console.Error.WriteLine($"Hash mismatch. Expected {expectedHash}, got {hashHex}.");
+                return 1;
+            }
+
+            return 0;
         }
     }
 }

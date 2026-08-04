@@ -19,18 +19,28 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Run ApiChecker
+      - name: Compute current upstream hash
         id: check
         run: |
           LAST_HASH=""
           if [ -f last-hash.txt ]; then LAST_HASH=$(cat last-hash.txt); fi
+
           OUTPUT=$(dotnet run --project src/ApiChecker -- .)
           NEW_HASH=$(echo "$OUTPUT" | grep '^HASH=' | cut -d'=' -f2)
-          echo "$NEW_HASH" > last-hash.txt
+
+          echo "last_hash=$LAST_HASH" >> $GITHUB_OUTPUT
+          echo "new_hash=$NEW_HASH" >> $GITHUB_OUTPUT
 
           if [ "$NEW_HASH" != "$LAST_HASH" ]; then
             echo "changed=true" >> $GITHUB_OUTPUT
+          else
+            echo "changed=false" >> $GITHUB_OUTPUT
           fi
+
+      - name: Update stored hash
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          echo "${{ steps.check.outputs.new_hash }}" > last-hash.txt
 
       - name: Commit and Release Changes
         if: steps.check.outputs.changed == 'true'
@@ -38,7 +48,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
         run: |
-          
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           
