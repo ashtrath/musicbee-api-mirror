@@ -1,10 +1,9 @@
 Imports System.Runtime.InteropServices
-Imports System.Windows.Forms
 
 Partial Public Class Plugin
     Public Const PluginInfoVersion As Short = 1
-    Public Const MinInterfaceVersion As Short = 43
-    Public Const MinApiRevision As Short = 57
+    Public Const MinInterfaceVersion As Short = 44
+    Public Const MinApiRevision As Short = 59
 
     <StructLayout(LayoutKind.Sequential)>
     Public Structure MusicBeeApiInterface
@@ -31,6 +30,8 @@ Partial Public Class Plugin
                 CopyMemory(mbApiInterface, apiInterfacePtr, 696)
             ElseIf mbApiInterface.MusicBeeVersion = MusicBeeVersion.v3_5 Then
                 CopyMemory(mbApiInterface, apiInterfacePtr, 700)
+            ElseIf mbApiInterface.MusicBeeVersion = MusicBeeVersion.v3_6 Then
+                CopyMemory(mbApiInterface, apiInterfacePtr, 704)
             Else
                 CopyMemory(mbApiInterface, apiInterfacePtr, Marshal.SizeOf(mbApiInterface))
             End If
@@ -60,8 +61,10 @@ Partial Public Class Plugin
                     Return MusicBeeVersion.v3_4_1
                 ElseIf ApiRevision < 58 Then
                     Return MusicBeeVersion.v3_5
-                Else
+                ElseIf ApiRevision < 59 Then
                     Return MusicBeeVersion.v3_6
+                Else
+                    Return MusicBeeVersion.v3_7
                 End If
             End Get
         End Property
@@ -276,6 +279,8 @@ Partial Public Class Plugin
         Public Library_GetNoArtworkUrl As Library_GetNoArtworkDelegate
         ' api version 58
         Public NowPlaying_GetPeak As NowPlaying_GetPeakDelegate
+        ' api version 59
+        Public Player_GetAudiblePosition As Player_GetPositionDelegate
     End Structure  ' MusicBeeApiInterface
 
     Public Enum MusicBeeVersion
@@ -291,6 +296,8 @@ Partial Public Class Plugin
         v3_4_1 = 9
         v3_5 = 10
         v3_6 = 11
+        v3_7 = 12
+        v3_8 = 13
     End Enum  ' MusicBeeVersion
 
     Public Enum PluginType
@@ -421,7 +428,9 @@ Partial Public Class Plugin
         Bitdepth = 183
         DateModified = 11
         DateAdded = 12
+        DateAddedAlbum = 180
         LastPlayed = 13
+        LastPlayedAlbum = 181
         PlayCount = 14
         SkipCount = 15
         Duration = 16
@@ -710,12 +719,14 @@ Partial Public Class Plugin
 		SkinButton = 2
         SkinInputControl = 7
 		SkinInputScrollBar = 8
+		SkinInputComboBoxButton = 9
         SkinInputPanel = 10
         SkinInputPanelLabel = 14
         SkinElementPanel = 15
         SkinTrackDetailsPanel = 16
         SkinArtworkPanel = 17
         SkinTrackAndArtistPanel = -1
+        SkinAlbumDominantColor = 20
     End Enum
 
     Public Enum ElementState

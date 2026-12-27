@@ -9,8 +9,8 @@ namespace MusicBeePlugin
     public partial class Plugin
     {
         public const short PluginInfoVersion = 1;
-        public const short MinInterfaceVersion = 43;
-        public const short MinApiRevision = 57;
+        public const short MinInterfaceVersion = 44;
+        public const short MinApiRevision = 59;
 
         [StructLayout(LayoutKind.Sequential)]
         public struct MusicBeeApiInterface
@@ -39,6 +39,8 @@ namespace MusicBeePlugin
                     CopyMemory(ref this, apiInterfacePtr, 696);
                 else if (MusicBeeVersion == MusicBeeVersion.v3_5)
                     CopyMemory(ref this, apiInterfacePtr, 700);
+                else if (MusicBeeVersion == MusicBeeVersion.v3_6)
+                    CopyMemory(ref this, apiInterfacePtr, 704);
                 else
                     CopyMemory(ref this, apiInterfacePtr, Marshal.SizeOf(this));
             }
@@ -67,8 +69,10 @@ namespace MusicBeePlugin
                         return MusicBeeVersion.v3_4_1;
                     else if (ApiRevision < 58)
                         return MusicBeeVersion.v3_5;
-                    else
+                    else if (ApiRevision < 59)
                         return MusicBeeVersion.v3_6;
+                    else
+                        return MusicBeeVersion.v3_7;
                 }
             }
             public short InterfaceVersion;
@@ -281,6 +285,8 @@ namespace MusicBeePlugin
             public Library_GetNoArtworkDelegate Library_GetNoArtworkUrl;
             // api version 58
             public NowPlaying_GetPeakDelegate NowPlaying_GetPeak;
+            // api version 59
+            public Player_GetPositionDelegate Player_GetAudiblePosition;
         }
 
         public enum MusicBeeVersion
@@ -296,7 +302,9 @@ namespace MusicBeePlugin
 			v3_4 = 8,
             v3_4_1 = 9,
             v3_5 = 10,
-            v3_6 = 11
+            v3_6 = 11,
+            v3_7 = 12,
+            v3_8 = 13
         }
 
         public enum PluginType
@@ -436,7 +444,9 @@ namespace MusicBeePlugin
 			Bitdepth = 183,
             DateModified = 11,
             DateAdded = 12,
+            DateAddedAlbum = 180,
             LastPlayed = 13,
+            LastPlayedAlbum = 181,
             PlayCount = 14,
             SkipCount = 15,
             Duration = 16,
@@ -746,12 +756,14 @@ namespace MusicBeePlugin
 			SkinButton = 2,
             SkinInputControl = 7,
 			SkinInputScrollBar = 8,
+			SkinInputComboBoxButton = 9,
             SkinInputPanel = 10,
             SkinInputPanelLabel = 14,
             SkinElementPanel = 15,
             SkinTrackDetailsPanel = 16,
             SkinArtworkPanel = 17,
-            SkinTrackAndArtistPanel = -1
+            SkinTrackAndArtistPanel = -1,
+            SkinAlbumDominantColor = 20
         }
 
         public enum ElementState
